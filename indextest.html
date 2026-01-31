@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quran</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        /* Core Background and Container Colors */
+        --BackgroundColor: #0B1120;       /* Slightly darker blue-black for depth */
+        --NavColor: #181b29;              /* Deep charcoal with slight blue undertone */
+        --TabColor: #F8FAFC;              /* Crisp off-white for tab text */
+        --BoxText: #E2E8F0;               /* Light silver text for readability */
+        --BoxColor: #1E293B;              /* Navy blue for content boxes */
+        
+        /* Additional Colors for Premium Feel */
+        --AccentColor: #06B6D4;           /* Bright teal for highlights */
+        --NavAccent: #C9A87C;             /* Warm gold accent for nav elements */
+        --SecondaryAccent: #C084FC;       /* Soft purple for secondary accents */
+        --BorderColor: #334155;           /* Medium slate for subtle borders */
+        --HoverColor: #2D3748;            /* Lighter shade for hover states */
+        --ActiveColor: #3730A3;           /* Deep indigo for active/selected items */
+        --SearchBarBg: #1E293B;           /* Slightly lighter than background */
+        --SearchBarBorder: #C9A87C;       /* Gold border for search bar */
+        --ButtonGradient: linear-gradient(135deg, #171923, #2D3748); /* Subtle gradient for buttons */
+    }
+
+    body {
+        background-color: var(--BackgroundColor);
+        font-family: Arial, sans-serif;
+        min-height: 100vh;
+    }
+
+    nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background-color: var(--NavColor);
+        padding: 0 20px;
+        height: 60px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    nav h1 {
+        color: var(--TabColor);
+        text-shadow: 0px 0px 6px rgba(255, 255, 255, 0.5), 0px 0px 10px rgba(201, 168, 124, 0.5);
+        font-size: clamp(1.2rem, 5vw, 1.8rem);
+    }
+
+    /* Search Bar Styles */
+    .search {
+        display: flex;
+        align-items: center;
+        width: min(300px, 60%);
+    }
+
+    .searchInput {
+        background-color: var(--SearchBarBg);
+        border: 1px solid var(--SearchBarBorder);
+        border-right: none;
+        color: var(--BoxText);
+        padding: 8px 12px;
+        border-radius: 20px 0 0 20px;
+        outline: none;
+        width: 100%;
+        height: 38px;
+        transition: all 0.3s ease;
+    }
+
+    .searchInput:focus {
+        box-shadow: 0 0 0 2px rgba(201, 168, 124, 0.3);
+    }
+
+    #search-btn {
+        background: linear-gradient(135deg, var(--NavAccent), #A67E4F);
+        color: var(--BackgroundColor);
+        border: none;
+        height: 38px;
+        padding: 0 15px;
+        border-radius: 0 20px 20px 0;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+    #search-btn:hover {
+        background: linear-gradient(135deg, #D9B88C, var(--NavAccent));
+    }
+
+    .header-bottom {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .tabs {
+        margin: 15px 0;
+        display: flex;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .tabs a {
+        margin: 0 clamp(10px, 5vw, 30px);
+        text-decoration: none;
+        color: var(--BoxText);
+        font-size: clamp(0.9rem, 4vw, 1.2rem);
+        position: relative;
+        padding-bottom: 5px;
+        transition: all 0.3s ease;
+    }
+
+    .tabs a.active {
+        color: var(--NavAccent);
+    }
+
+    .tabs a.active:after {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 2px;
+        background-color: var(--NavAccent);
+        bottom: -5px;
+        left: 0;
+    }
+
+    .tabs a:hover {
+        text-shadow: 1px 1px 5px rgba(255, 255, 255, 0.4), 1px 1px 10px rgba(201, 168, 124, 0.4);
+    }
+
+    .content {
+        padding: 10px 0;
+    }
+
+    .tab-content {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        justify-content: center;
+        align-items: center;
+        padding: 0 10px;
+    }
+
+    .tab-content.active {
+        display: flex;
+    }
+
+    .list-item {
+        width: 100%;
+        height: 55px;
+        background-color: var(--BoxColor);
+        display: flex;
+        justify-content: space-between;
+        padding: 0 20px;
+        align-items: center;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .list-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        background-color: var(--HoverColor);
+    }
+
+    .tab-content a {
+        text-decoration: none;
+        color: var(--TabColor);
+        width: 100%;
+        max-width: 800px;
+    }
+
+    .no-results {
+        color: var(--BoxText);
+        text-align: center;
+        margin-top: 20px;
+        font-size: clamp(1rem, 4vw, 1.2rem);
+        padding: 20px;
+    }
+
+    /* Responsive styles */
+    @media (max-width: 768px) {
+        nav {
+            flex-direction: column;
+            height: auto;
+            padding: 10px;
+            gap: 10px;
+        }
+
+        .search {
+            width: 90%;
+            max-width: 350px;
+            margin-bottom: 5px;
+        }
+
+        .list-item {
+            padding: 0 15px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .tabs a {
+            margin: 0 10px;
+        }
+
+        .list-item {
+            height: 50px;
+            font-size: 0.9rem;
+        }
+    }
+</style>
+<body>
+    <header>
+        <nav>
+            <h1>Al-Tawjih</h1>
+            <div class="search">
+                <input type="text" id="search-input" class="searchInput" placeholder="Search Surah or Juz...">    
+                <button id="search-btn"><i class="fas fa-search"></i></button>
+            </div>
+        </nav>
+
+        <div class="header-bottom">
+            <div class="tabs">
+                <a href="#" class="tab-link active" data-tab="surah-tab">SURAH</a>
+                <a href="#" class="tab-link" data-tab="juz-tab">JUZ</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="content">
+        <!-- Surah Tab -->
+        <div id="surah-tab" class="tab-content active">
+            <a href="surat al-fatiha" data-page="1" class="surah-item">
+                <div class="list-item">
+                    <span>1</span>
+                    <span>Surat Al-Fatiha</span>
+                    <span>1</span>
+                </div>
+            </a>
+            
+            <a href="surat al-baqarah" data-page="2" class="surah-item">
+                <div class="list-item">
+                    <span>2</span>
+                    <span>Surat Al-Baqarah</span>
+                    <span>2</span>
+                </div>
+            </a>
+            
+            <a href="surat aal-e-imran" data-page="3" class="surah-item">
+                <div class="list-item">
+                    <span>3</span>
+                    <span>Surat Aal-E-Imran</span>
+                    <span>3</span>
+                </div>
+            </a>
+            
+            <a href="surat an-nisa" data-page="4" class="surah-item">
+                <div class="list-item">
+                    <span>4</span>
+                    <span>Surat An-Nisa</span>
+                    <span>4</span>
+                </div>
+            </a>
+            
+            <a href="surat al-maida" data-page="5" class="surah-item">
+                <div class="list-item">
+                    <span>5</span>
+                    <span>Surat Al-Maida</span>
+                    <span>5</span>
+                </div>
+            </a>
+            
+            <a href="surat al-anam" data-page="6" class="surah-item">
+                <div class="list-item">
+                    <span>6</span>
+                    <span>Surat Al-Anam</span>
+                    <span>6</span>
+                </div>
+            </a>
+            
+            <a href="surat al-araf" data-page="7" class="surah-item">
+                <div class="list-item">
+                    <span>7</span>
+                    <span>Surat Al-Araf</span>
+                    <span>7</span>
+                </div>
+            </a>
+            
+            <div id="surah-no-results" class="no-results" style="display: none;">No matching Surahs found</div>
+        </div>
+
+        <!-- Juz Tab  -->
+        <div id="juz-tab" class="tab-content">
+            <a href="#" data-page="1" class="juz-item">
+                <div class="list-item">
+                    <div>1</div>
+                    <div>Juz 1</div>
+                    <div>1</div>
+                </div>
+            </a>
+            
+            <a href="#" data-page="2" class="juz-item">
+                <div class="list-item">
+                    <div>2</div>
+                    <div>Juz 2</div>
+                    <div>2</div>
+                </div>
+            </a>
+            
+            <a href="#" data-page="3" class="juz-item">
+                <div class="list-item">
+                    <div>3</div>
+                    <div>Juz 3</div>
+                    <div>3</div>
+                </div>
+            </a>
+            
+            <a href="#" data-page="4" class="juz-item">
+                <div class="list-item">
+                    <div>4</div>
+                    <div>Juz 4</div>
+                    <div>4</div>
+                </div>
+            </a>
+            
+            <a href="#" data-page="5" class="juz-item">
+                <div class="list-item">
+                    <div>5</div>
+                    <div>Juz 5</div>
+                    <div>5</div>
+                </div>
+            </a>
+            
+            <a href="#" data-page="6" class="juz-item">
+                <div class="list-item">
+                    <div>6</div>
+                    <div>Juz 6</div>
+                    <div>6</div>
+                </div>
+            </a>
+            
+            <a href="#" data-page="7" class="juz-item">
+                <div class="list-item">
+                    <div>7</div>
+                    <div>Juz 7</div>
+                    <div>7</div>
+                </div>
+            </a>
+            
+            <div id="juz-no-results" class="no-results" style="display: none;">No matching Juz found</div>
+        </div>
+    </div>
+
+    
+    <script>
+        // First load Hammer.js with multiple fallbacks
+        function loadHammerJS() {
+            return new Promise((resolve) => {
+                if (typeof Hammer !== 'undefined') {
+                    resolve();
+                    return;
+                }
+
+                const sources = [
+                    'https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js',
+                    'https://cdnjs.cloudflare.com/ajax/libs/hammerjs/2.0.8/hammer.min.js',
+                    'js/hammer.min.js'
+                ];
+
+                function trySource(index) {
+                    if (index >= sources.length) {
+                        console.warn('All Hammer.js sources failed');
+                        resolve(); // Continue without Hammer.js
+                        return;
+                    }
+
+                    const script = document.createElement('script');
+                    script.src = sources[index];
+                    script.onload = () => {
+                        console.log('Hammer.js loaded from:', sources[index]);
+                        resolve();
+                    };
+                    script.onerror = () => {
+                        console.warn('Failed to load from:', sources[index]);
+                        trySource(index + 1);
+                    };
+                    document.head.appendChild(script);
+                }
+
+                trySource(0);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                await loadHammerJS();
+                console.log('Hammer.js successfully loaded');
+            // Tab switching functionality
+            function switchTab(tabId) {
+                const activeTabLink = document.querySelector('.tab-link.active');
+                const activeTabContent = document.querySelector('.tab-content.active');
+
+                if (activeTabLink) activeTabLink.classList.remove('active');
+                if (activeTabContent) activeTabContent.classList.remove('active');
+
+                const newTabLink = document.querySelector(`[data-tab="${tabId}"]`);
+                const newTabContent = document.getElementById(tabId);
+
+                if (newTabLink) newTabLink.classList.add('active');
+                if (newTabContent) newTabContent.classList.add('active');
+                
+                // Reset search when switching tabs
+                document.getElementById('search-input').value = '';
+                filterItems('');
+            }
+
+            // Delegate tab link event listeners
+            document.querySelector('.tabs').addEventListener('click', function(e) {
+                if (e.target && e.target.matches('.tab-link')) {
+                    e.preventDefault();
+                    if (!e.target.classList.contains('active')) {
+                        switchTab(e.target.getAttribute('data-tab'));
+                    }
+                }
+            });
+
+            // Initialize default tab
+            switchTab('surah-tab');
+
+            // Search functionality
+            const searchInput = document.getElementById('search-input');
+            const searchButton = document.getElementById('search-btn');
+            
+            function filterItems(searchTerm) {
+                searchTerm = searchTerm.toLowerCase().trim();
+                
+                // Filter Surahs
+                const surahItems = document.querySelectorAll('.surah-item');
+                let surahFound = false;
+                
+                surahItems.forEach(item => {
+                    const surahName = item.querySelector('.list-item span:nth-child(2)').textContent.toLowerCase();
+                    const surahNumber = item.querySelector('.list-item span:nth-child(1)').textContent;
+                    
+                    if (searchTerm === '' || 
+                        surahName.includes(searchTerm) || 
+                        surahNumber.includes(searchTerm)) {
+                        item.style.display = 'block';
+                        surahFound = true;
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+                
+                document.getElementById('surah-no-results').style.display = surahFound ? 'none' : 'block';
+                
+                // Filter Juz
+                const juzItems = document.querySelectorAll('.juz-item');
+                let juzFound = false;
+                
+                juzItems.forEach(item => {
+                    const juzName = item.querySelector('.list-item div:nth-child(2)').textContent.toLowerCase();
+                    const juzNumber = item.querySelector('.list-item div:nth-child(1)').textContent;
+                    
+                    if (searchTerm === '' || 
+                        juzName.includes(searchTerm) || 
+                        juzNumber.includes(searchTerm)) {
+                        item.style.display = 'block';
+                        juzFound = true;
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+                
+                document.getElementById('juz-no-results').style.display = juzFound ? 'none' : 'block';
+            }
+            
+            // Event listeners for search
+            searchInput.addEventListener('input', function() {
+                filterItems(this.value);
+            });
+            
+            searchButton.addEventListener('click', function() {
+                filterItems(searchInput.value);
+            });
+            
+            // Search form submission handling (prevent page reload)
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    filterItems(this.value);
+                }
+            });
+            
+            // Clear search when switching tabs
+            document.querySelectorAll('.tab-link').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    searchInput.value = '';
+                    filterItems('');
+                });
+            });
+
+            // Initialize swipe functionality
+            const contentElement = document.querySelector('.content');
+            if (!contentElement) {
+                console.error('Content element not found');
+                return;
+            }
+
+            const hammer = new Hammer(contentElement);
+            console.log('Hammer instance created');
+            
+            // Configure to only detect horizontal swipes
+            hammer.get('swipe').set({ 
+                direction: Hammer.DIRECTION_HORIZONTAL,
+                threshold: 10,
+                velocity: 0.3
+            });
+            
+            hammer.on('swipeleft swiperight', function(e) {
+                console.log('Swipe detected:', e.type);
+            });
+
+            hammer.on('swipeleft', function() {
+                console.log('Swipe left - switching to juz-tab');
+                const activeTab = document.querySelector('.tab-link.active');
+                if (activeTab && activeTab.getAttribute('data-tab') === 'surah-tab') {
+                    switchTab('juz-tab');
+                }
+            });
+
+            hammer.on('swiperight', function() {
+                console.log('Swipe right - switching to surah-tab');
+                const activeTab = document.querySelector('.tab-link.active');
+                if (activeTab && activeTab.getAttribute('data-tab') === 'juz-tab') {
+                    switchTab('surah-tab');
+                }
+            });
+            } catch (error) {
+                console.error('Error initializing swipe:', error);
+            }
+        });
+    </script>
+</body>
+</html>
